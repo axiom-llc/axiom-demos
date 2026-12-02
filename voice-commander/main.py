@@ -15,7 +15,6 @@ from pathlib import Path
 
 import config
 import executor
-import transcriber
 
 
 def main() -> None:
@@ -33,7 +32,9 @@ def main() -> None:
         commands = app_config["commands"]
 
         command_executor = executor.CommandExecutor(commands)
-        live_transcriber = transcriber.LiveTranscriber(settings)
+        from transcriber import LiveTranscriber
+
+        live_transcriber = LiveTranscriber(settings)
 
         for transcribed_text in live_transcriber.start_stream():
             command_executor.execute(transcribed_text)

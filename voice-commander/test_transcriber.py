@@ -1,4 +1,5 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,10 +27,18 @@ class TestLiveTranscriber(unittest.TestCase):
         }
 
     def _make_transcriber(self):
-        with patch("transcriber.Model") as model_cls:
+        model_cls = MagicMock()
+        with patch.dict(sys.modules, vosk=SimpleNamespace(Model=model_cls)):
             live = transcriber.LiveTranscriber(self.settings)
             model_cls.assert_called_once_with(str(self.model_path))
         return live
+
+    def test_stream_reports_missing_audio_backend(self):
+        live = self._make_transcriber()
+        with patch.dict(sys.modules, sounddevice=None):
+            with self.assertRaisesRegex(RuntimeError, "PortAudio") as error:
+                next(live.start_stream())
+        self.assertIsInstance(error.exception.__cause__, ImportError)
 
     def test_audio_callback_queues_exact_bytes(self):
         live = self._make_transcriber()
@@ -61,10 +70,14 @@ class TestLiveTranscriber(unittest.TestCase):
             self.assertEqual(target_rate, 16000)
             return audio.astype(np.float64)
 
-        with (
-            patch("transcriber.sd.RawInputStream", return_value=stream_cm) as raw_stream,
-            patch("transcriber.KaldiRecognizer", return_value=recognizer) as recognizer_cls,
-            patch("transcriber.resampy.resample", side_effect=identity_resample) as resample,
+        raw_stream = MagicMock(return_value=stream_cm)
+        recognizer_cls = MagicMock(return_value=recognizer)
+        resample = MagicMock(side_effect=identity_resample)
+        with patch.dict(
+            sys.modules,
+            sounddevice=SimpleNamespace(RawInputStream=raw_stream),
+            vosk=SimpleNamespace(KaldiRecognizer=recognizer_cls),
+            resampy=SimpleNamespace(resample=resample),
         ):
             generator = live.start_stream()
             try:
