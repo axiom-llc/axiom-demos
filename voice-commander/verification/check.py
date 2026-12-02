@@ -44,6 +44,18 @@ def headless():
     print("RDI_ASSERTION deferred-backend PASS")
 
 
+def capture():
+    import resampy
+    import sounddevice
+    from vosk import KaldiRecognizer, Model
+
+    with sounddevice.RawInputStream(channels=1, dtype="int16") as stream:
+        block, overflow = stream.read(1024)
+        if len(block) != 2048 or overflow:
+            raise RuntimeError("PortAudio did not deliver one complete PCM block")
+    print("Virtual audio capture delivered 1,024 mono int16 frames.")
+
+
 def unit():
     subprocess.run([sys.executable, "-m", "unittest", "-v", "test_config",
                     "test_executor", "test_transcriber"], cwd=ROOT, check=True)
@@ -55,5 +67,7 @@ if __name__ == "__main__":
         headless()
     elif sys.argv[1:] == ["unit"]:
         unit()
+    elif sys.argv[1:] == ["capture"]:
+        capture()
     else:
-        sys.exit("usage: check.py {simulation|unit}")
+        sys.exit("usage: check.py {simulation|unit|capture}")

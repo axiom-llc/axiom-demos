@@ -9,4 +9,6 @@ Run from voice-commander:
     python verification/check.py unit
     python verification/check.py simulation
 
-The unit suite covers configuration, mocked command execution and deterministic PCM delivery across partial recognition. The simulation runs CLI help with site packages disabled and injects a missing-native-library error at import. The hosted workflow also imports real audio dependencies and queries the installed PortAudio version on Python 3.11 and 3.12. Neither mock audio nor the version query measures speech accuracy, microphone hardware or acoustic latency.
+The unit suite covers configuration, mocked command execution and deterministic PCM delivery across partial recognition. The simulation runs CLI help with site packages disabled and injects a missing-native-library error at import. The hosted workflow also imports real audio dependencies and reads 1,024 mono int16 frames through a virtual PulseAudio source on Python 3.11 and 3.12. Neither mock audio nor this virtual device measures speech accuracy, microphone hardware or acoustic latency.
+
+Hosted run 46797508889 demonstrated a distinct failure with libportaudio2 present: the sounddevice import raised PortAudioError (-9999) because PulseAudio could not connect to a server. Hosted capture therefore starts a session-local server and selects the null sink monitor. The headless CLI and missing-library checks run first.

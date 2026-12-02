@@ -27,7 +27,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libportaudio2
+        run: sudo apt-get update && sudo apt-get install -y libportaudio2 pulseaudio pulseaudio-utils
 
       - name: Install dependencies
         run: |
@@ -57,9 +57,12 @@ jobs:
       - name: Run AXIOM Voice Commander tests
         run: |
           cd voice-commander
-          python -c "import sounddevice, resampy; from vosk import KaldiRecognizer, Model; assert sounddevice.get_portaudio_version()[0] > 0"
           python verification/check.py unit
           python verification/check.py simulation
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=axiom_ci
+          pactl set-default-source axiom_ci.monitor
+          python verification/check.py capture
 
       - name: Run News Briefing tests
         run: |

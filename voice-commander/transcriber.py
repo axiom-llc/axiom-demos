@@ -32,9 +32,10 @@ class LiveTranscriber:
         """A generator that yields transcribed text from the microphone."""
         try:
             import sounddevice as sd
-        except (ImportError, OSError) as exc:
+        except Exception as exc:
+            # sounddevice also initializes PortAudio during import.
             raise RuntimeError(
-                "Microphone capture requires sounddevice and the PortAudio library."
+                f"Microphone capture could not initialize sounddevice/PortAudio: {exc}"
             ) from exc
 
         import resampy
