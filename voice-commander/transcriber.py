@@ -6,9 +6,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import resampy
-import sounddevice as sd
-from vosk import KaldiRecognizer, Model
 
 
 class LiveTranscriber:
@@ -19,6 +16,8 @@ class LiveTranscriber:
         model_path = Path(self.settings["model_path"])
         if not model_path.exists():
             raise FileNotFoundError(f"Vosk model not found at: {model_path}")
+
+        from vosk import Model
 
         print("Loading model...", file=sys.stderr)
         self.model = Model(str(model_path))
@@ -31,6 +30,16 @@ class LiveTranscriber:
 
     def start_stream(self):
         """A generator that yields transcribed text from the microphone."""
+        try:
+            import sounddevice as sd
+        except (ImportError, OSError) as exc:
+            raise RuntimeError(
+                "Microphone capture requires sounddevice and the PortAudio library."
+            ) from exc
+
+        import resampy
+        from vosk import KaldiRecognizer
+
         with sd.RawInputStream(
             device=self.settings["device_id"],
             dtype='int16',

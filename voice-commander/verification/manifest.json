@@ -1,0 +1,23 @@
+{
+  "schema": "axiom-director/rdi-text/v1",
+  "repository": "axiom-llc/axiom-demos",
+  "source_revision": "a8aaae32d94decd73ec6a81a8d882fb0196da1de",
+  "design_id": "headless-transcription",
+  "evidence": [
+    {
+      "kind": "research",
+      "path": "voice-commander/verification/README.md",
+      "sha256": "4c442d2778573f41580e237c516362ce65010fe3d772df1f6314d3694952a7b7"
+    },
+    {
+      "kind": "simulation",
+      "path": "voice-commander/verification/check.py",
+      "sha256": "d2b7453f9cc171864ba62edb8a27bea011f5d275e4bd6793b1240b7d9ae8ce92"
+    },
+    {
+      "kind": "validation",
+      "path": "voice-commander/test_transcriber.py",
+      "sha256": "8472371e4524c6faf862441d60c970a09d445e9269192c0af93d7df5f4f301d3"
+    }
+  ]
+}
